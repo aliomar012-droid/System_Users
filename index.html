@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="stylesheet" href="index.css">
+    <title>system</title>
+</head>
+<body>
+<div class="container">
+    <h1>SYSTEM🌐</h1>
+    
+    <div id="dateDisplay" class="today-info">تاريخ اليوم: 1 في الشهر 📅</div>
+
+    <div class="input-group">
+        <input type="text" id="userName" placeholder="اسم المشترك">
+        <input type="number" id="userPrice" placeholder="قيمة الاشتراك">
+        <input type="number" id="payDate" placeholder="يوم الدفع (مثلاً 5)">
+        <button class="add-btn" onclick="addNewUser()">إضافة مشترك</button>
+    </div>
+
+    <div class="view-controls">
+        <button class="view-btn" onclick="loadUsers(true)">📅 تحصيلات اليوم</button>
+        <button class="view-btn" style="background:#6c757d;" onclick="loadUsers(false)">👥 كل المشتركين</button>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>المشترك</th>
+                    <th>قيمة الاشتراك</th>
+                    <th>يوم التحصيل</th>
+                    <th>الحالة</th>
+                    <th>المديونية</th>
+                    <th>حذف</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"><tr><td colspan="6" style="padding:20px;">لا يوجد تحصيلات لليوم 😊</td></tr></tbody>
+        </table>
+    </div>
+
+    <div class="controls">
+        <button class="next-month-btn" onclick="startNewMonth()">🚀 بداية شهر جديد (تحديث ديون الجميع)</button>
+    </div>
+</div>
+
+    
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+    const firebaseConfig = {
+  apiKey: "AIzaSyA17v2LP3LbbB7T7NeRnMjiaaFairBUomo",
+  authDomain: "system-f6e95.firebaseapp.com",
+  projectId: "system-f6e95",
+  storageBucket: "system-f6e95.firebasestorage.app",
+  messagingSenderId: "513640495721",
+  appId: "1:513640495721:web:9f706c3d694a57c06d40f8",
+  databaseURL: "https://system-f6e95-default-rtdb.firebaseio.com"
+};
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const today = new Date().getDate();
+    document.getElementById('dateDisplay').innerText = `تاريخ اليوم: ${today} في الشهر 📅`;
+
+    function loadUsers(filterToday = true) {
+        db.ref('net_users').off();
+        db.ref('net_users').on('value', (snapshot) => {
+            const users = snapshot.val();
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            if(users) {
+                for (let id in users) {
+                    const user = users[id];
+                    if (filterToday && user.collectionDay != today) continue;
+
+                    const isPaid = user.debt <= 0;
+                    tbody.innerHTML += `
+                        <tr class="${isPaid ? 'paid-row' : 'unpaid'}">
+                            <td><b>${user.name}</b></td>
+                            <td>${user.monthlyPrice} ج.م</td>
+                            <td>يوم ${user.collectionDay}</td>
+                            <td>
+                                <button onclick="payAmount('${id}', ${user.monthlyPrice})" style="background:${isPaid ? '#28a745':'#dc3545'}; color:white; border:none; padding:8px 12px; border-radius:5px; cursor:pointer;">
+                                    ${isPaid ? 'تم ✅' : 'دفع 💰'}
+                                </button>
+                            </td>
+                            <td>${user.debt} ج.م</td>
+                            <td><button style="background:none; border:none; cursor:pointer; font-size:18px;" onclick="deleteUser('${id}')">🗑️</button></td>
+                        </tr>
+                    `;
+                }
+                if (tbody.innerHTML === '' && filterToday) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="padding:20px;">لا يوجد تحصيلات لليوم 😊</td></tr>';
+                }
+            }
+        });
+    }
+
+    function addNewUser() {
+        const name = document.getElementById('userName').value;
+        const price = document.getElementById('userPrice').value;
+        const day = document.getElementById('payDate').value;
+        if (name && price && day) {
+            db.ref('net_users').push({
+                name: name,
+                monthlyPrice: parseFloat(price),
+                collectionDay: parseInt(day),
+                debt: parseFloat(price)
+            });
+            document.getElementById('userName').value = '';
+            document.getElementById('userPrice').value = '';
+            document.getElementById('payDate').value = '';
+        }
+    }
+
+    function payAmount(id, amount) {
+        db.ref('net_users/' + id).once('value', (snapshot) => {
+            let currentDebt = snapshot.val().debt;
+            let newDebt = Math.max(0, currentDebt - amount);
+            db.ref('net_users/' + id).update({ debt: newDebt });
+        });
+    }
+
+    function startNewMonth() {
+        if(confirm("بدء شهر جديد؟ سيتم إضافة الاشتراك لكل المديونيات.")) {
+            db.ref('net_users').once('value', (snapshot) => {
+                const users = snapshot.val();
+                const updates = {};
+                for (let id in users) {
+                    updates[id + '/debt'] = (users[id].debt || 0) + users[id].monthlyPrice;
+                }
+                db.ref('net_users').update(updates);
+            });
+        }
+    }
+
+    function deleteUser(id) {
+        if(confirm("حذف نهائي؟")) db.ref('net_users/' + id).remove();
+    }
+
+    loadUsers(true);
+
+</script>
+</body>
+</html>

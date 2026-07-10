@@ -1,0 +1,36 @@
+
+        :root { --primary: #007bff; --danger: #dc3545; --success: #28a745; --dark: #343a40; --warning: #ffc107; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #e9ecef; padding: 15px; margin: 0; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: var(--dark); border-bottom: 3px solid var(--primary); padding-bottom: 15px; font-size: 1.5rem; }
+        
+        .today-info { background: var(--warning); padding: 10px; border-radius: 8px; text-align: center; margin-bottom: 20px; font-weight: bold; }
+        
+        .input-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 25px; background: #f8f9fa; border: 1px solid #ddd; padding: 15px; border-radius: 10px; }
+        input { padding: 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; width: 100%; box-sizing: border-box; }
+        .add-btn { background: var(--primary); color: white; border: none; cursor: pointer; padding: 15px; border-radius: 5px; font-weight: bold; width: 100%; font-size: 16px; }
+        
+        .table-container { width: 100%; overflow-x: auto; border-radius: 10px; box-shadow: inset 0 0 5px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; min-width: 700px; } 
+        
+        th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: center; }
+        th { background: var(--dark); color: white; position: sticky; top: 0; }
+        .unpaid { background: #fff3f3; color: var(--danger); font-weight: bold; }
+        .paid-row { background: #f4fff4; color: var(--success); }
+        
+        .controls { margin-top: 30px; display: flex; flex-direction: column; gap: 15px; }
+        .next-month-btn { background: var(--dark); color: white; width: 100%; padding: 15px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        .view-controls { display: flex; gap: 10px; margin-bottom: 15px; }
+        .view-btn { flex: 1; padding: 10px; border: none; border-radius: 5px; cursor: pointer; background: var(--primary); color: white; font-weight: bold; }
+
+        
+        @media (min-width: 768px) {
+            body { padding: 30px; }
+            .container { padding: 30px; }
+            h1 { font-size: 2.2rem; }
+            .input-group { flex-direction: row; }
+            .add-btn { width: auto; padding: 0 25px; }
+            .controls { flex-direction: row; }
+            .next-month-btn { font-size: 18px; }
+        }
+    
